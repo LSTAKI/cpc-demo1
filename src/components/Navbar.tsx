@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { clubInfo, joinUrl } from "@/data/club";
 
 const NAV_LINKS = [
-  { label: "ABOUT", to: "/", hash: "club" },
+  { label: "CLUB", to: "/", hash: "club" },
   { label: "MISSION", to: "/", hash: "mission" },
+  { label: "VISION", to: "/", hash: "vision" },
+  { label: "LEARNING", to: "/", hash: "learning" },
+  { label: "CULTURE", to: "/", hash: "culture" },
+  { label: "ACTIVITIES", to: "/", hash: "activities" },
   { label: "EVENTS", to: "/", hash: "events" },
   { label: "TEAM", to: "/team", hash: undefined },
   { label: "MENTORS", to: "/mentors", hash: undefined },
@@ -40,40 +45,48 @@ export function Navbar() {
         )}
       >
         <nav
-          aria-label="Primary"
+          aria-label="Primary navigation"
           className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8"
         >
           <Link
             to="/"
-            className="group flex items-baseline gap-2"
-            aria-label="CPC — home"
+            className="group flex items-center gap-3"
+            aria-label="CPC — Competitive Programming Club"
           >
-            <span className="font-display text-xl font-black tracking-tight font-expanded">
-              CPC
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.3em] text-muted-foreground transition-colors group-hover:text-primary">
-              VTU
-            </span>
+            <img
+              src={clubInfo.officialLogoUrl}
+              alt="CPC Official Logo"
+              className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="flex flex-col">
+              <span className="font-display text-lg font-black tracking-tight font-expanded leading-none">
+                CPC
+              </span>
+              <span className="font-mono text-[9px] tracking-[0.25em] text-muted-foreground transition-colors group-hover:text-primary">
+                VTU
+              </span>
+            </div>
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-6 xl:gap-8 lg:flex">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}
                 to={link.to}
                 {...(link.hash ? { hash: link.hash } : {})}
-                className="font-mono text-[11px] tracking-[0.22em] text-muted-foreground transition-colors duration-300 hover:text-foreground"
+                className="font-mono text-[10.5px] tracking-[0.2em] text-muted-foreground transition-colors duration-300 hover:text-foreground"
               >
                 {link.label}
               </Link>
             ))}
-            <Link
-              to="/"
-              hash="connect"
+            <a
+              href={joinUrl}
+              target="_blank"
+              rel="noreferrer"
               className="border border-primary/60 px-4 py-2 font-mono text-[11px] tracking-[0.22em] text-primary transition-all duration-300 hover:bg-primary hover:text-primary-foreground"
             >
               JOIN CPC
-            </Link>
+            </a>
           </div>
 
           <button
@@ -81,7 +94,7 @@ export function Navbar() {
             onClick={() => setOpen(true)}
             aria-label="Open menu"
             aria-expanded={open}
-            className="flex min-h-11 min-w-11 items-center justify-center text-foreground md:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center text-foreground lg:hidden"
           >
             <Menu className="size-6" strokeWidth={1.5} />
           </button>
@@ -94,12 +107,19 @@ export function Navbar() {
         aria-modal="true"
         aria-label="Site menu"
         className={cn(
-          "fixed inset-0 z-[60] flex flex-col bg-background transition-all duration-500 md:hidden",
+          "fixed inset-0 z-[60] flex flex-col bg-background transition-all duration-500 lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <span className="font-display text-xl font-black font-expanded">CPC</span>
+          <div className="flex items-center gap-3">
+            <img
+              src={clubInfo.officialLogoUrl}
+              alt="CPC Logo"
+              className="h-7 w-auto"
+            />
+            <span className="font-display text-xl font-black font-expanded">CPC</span>
+          </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -110,8 +130,8 @@ export function Navbar() {
           </button>
         </div>
         <nav
-          aria-label="Mobile"
-          className="flex flex-1 flex-col justify-center gap-2 px-8"
+          aria-label="Mobile navigation"
+          className="flex flex-1 flex-col justify-center gap-1 px-8 overflow-y-auto"
         >
           {NAV_LINKS.map((link, i) => (
             <Link
@@ -120,33 +140,34 @@ export function Navbar() {
               {...(link.hash ? { hash: link.hash } : {})}
               onClick={() => setOpen(false)}
               className={cn(
-                "group flex items-baseline gap-4 border-b border-border py-5 transition-all duration-500",
+                "group flex items-baseline gap-4 border-b border-border/60 py-3.5 transition-all duration-500",
                 open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
               )}
-              style={{ transitionDelay: open ? `${80 + i * 60}ms` : "0ms" }}
+              style={{ transitionDelay: open ? `${60 + i * 40}ms` : "0ms" }}
             >
               <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
                 0{i + 1}
               </span>
-              <span className="font-display text-3xl font-extrabold tracking-tight font-expanded transition-colors group-hover:text-primary">
+              <span className="font-display text-2xl font-extrabold tracking-tight font-expanded transition-colors group-hover:text-primary">
                 {link.label}
               </span>
             </Link>
           ))}
-          <Link
-            to="/"
-            hash="connect"
+          <a
+            href={joinUrl}
+            target="_blank"
+            rel="noreferrer"
             onClick={() => setOpen(false)}
             className={cn(
-              "mt-8 inline-flex items-center justify-center border border-primary px-6 py-4 font-mono text-xs tracking-[0.28em] text-primary transition-all duration-500",
+              "mt-6 inline-flex items-center justify-center border border-primary px-6 py-3.5 font-mono text-xs tracking-[0.28em] text-primary transition-all duration-500 hover:bg-primary hover:text-primary-foreground",
               open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
             )}
-            style={{ transitionDelay: open ? "440ms" : "0ms" }}
+            style={{ transitionDelay: open ? "420ms" : "0ms" }}
           >
             JOIN CPC
-          </Link>
+          </a>
         </nav>
-        <p className="px-8 pb-8 font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
+        <p className="px-8 pb-6 font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
           VISVESVARAYA TECHNOLOGICAL UNIVERSITY
         </p>
       </div>

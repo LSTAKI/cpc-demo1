@@ -1,9 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { teamGroups, type TeamMember } from "@/data/club";
+import { type TeamMember } from "@/data/club";
+import { getPublicTeam } from "@/lib/cms";
 
 export const Route = createFileRoute("/team")({
+  loader: async () => {
+    const groups = await getPublicTeam();
+    return { groups };
+  },
   head: () => ({
     meta: [
       { title: "The Team — CPC | Competitive Programming Club, VTU" },
@@ -28,6 +33,8 @@ export const Route = createFileRoute("/team")({
 });
 
 function TeamPage() {
+  const { groups } = Route.useLoaderData();
+  const teamGroups = groups;
   return (
     <main className="bg-background">
       {/* Hero */}

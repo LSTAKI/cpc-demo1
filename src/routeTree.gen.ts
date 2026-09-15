@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as MentorsRouteImport } from './routes/mentors'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
@@ -17,6 +18,11 @@ import { Route as EventsEventIdRouteImport } from './routes/events.$eventId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MentorsRoute = MentorsRouteImport.update({
@@ -37,12 +43,14 @@ const EventsEventIdRoute = EventsEventIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/mentors': typeof MentorsRoute
   '/team': typeof TeamRoute
   '/events/$eventId': typeof EventsEventIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/mentors': typeof MentorsRoute
   '/team': typeof TeamRoute
   '/events/$eventId': typeof EventsEventIdRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/mentors': typeof MentorsRoute
   '/team': typeof TeamRoute
   '/events/$eventId': typeof EventsEventIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mentors' | '/team' | '/events/$eventId'
+  fullPaths: '/' | '/admin' | '/mentors' | '/team' | '/events/$eventId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mentors' | '/team' | '/events/$eventId'
-  id: '__root__' | '/' | '/mentors' | '/team' | '/events/$eventId'
+  to: '/' | '/admin' | '/mentors' | '/team' | '/events/$eventId'
+  id: '__root__' | '/' | '/admin' | '/mentors' | '/team' | '/events/$eventId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   MentorsRoute: typeof MentorsRoute
   TeamRoute: typeof TeamRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mentors': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   MentorsRoute: MentorsRoute,
   TeamRoute: TeamRoute,
   EventsEventIdRoute: EventsEventIdRoute,

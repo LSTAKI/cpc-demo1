@@ -1,9 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Linkedin } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { mentorGroups, type Mentor } from "@/data/club";
+import { type Mentor } from "@/data/club";
+import { getPublicMentors } from "@/lib/cms";
 
 export const Route = createFileRoute("/mentors")({
+  loader: async () => {
+    const groups = await getPublicMentors();
+    return { groups };
+  },
   head: () => ({
     meta: [
       { title: "Mentors — CPC | Competitive Programming Club, VTU" },
@@ -28,6 +33,8 @@ export const Route = createFileRoute("/mentors")({
 });
 
 function MentorsPage() {
+  const { groups } = Route.useLoaderData();
+  const mentorGroups = groups;
   return (
     <main className="bg-background">
       {/* Hero */}

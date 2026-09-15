@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
-import { upcomingEvents } from "@/data/club";
+import { getPublicEvents } from "@/lib/cms";
 
 export const Route = createFileRoute("/events/$eventId")({
-  loader: ({ params }) => {
-    const event = upcomingEvents.find((e) => e.id === params.eventId);
+  loader: async ({ params }) => {
+    const events = await getPublicEvents();
+    const event = events.find((e) => e.id === params.eventId);
     if (!event) throw notFound();
     return { event };
   },

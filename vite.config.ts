@@ -5,10 +5,13 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    resolve: {
+      tsconfigPaths: true,
+    },
     server: {
       host: true, // Listens on 0.0.0.0 for external port-forwarding
-      port: 8081, // Use port 8081 to avoid conflicts with Apache on 8080
-      strictPort: true // Keep it strict so it does not auto-increment
+      port: 8081, // Preferred port 8081
+      strictPort: false // Automatically fallback to next available port if busy
     }
   }
 });

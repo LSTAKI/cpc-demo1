@@ -3,19 +3,21 @@ import * as THREE from "three";
 import { useLocation } from "@tanstack/react-router";
 
 const N = 240; // Number of particles
-const SEC_IDS = ["hero", "club", "mission", "vision", "activities", "events", "team", "mentors", "connect"];
+const SEC_IDS = ["hero", "club", "mission", "vision", "learning", "culture", "activities", "events", "team", "mentors", "connect"];
 
-// Camera coordinates mapping to the 9 states
+// Camera coordinates mapping across scroll phases
 const CAM = [
   { p: [0.0, 0.0, 22.0], t: [0.0, 0.0, 0.0], fov: 42 },   // State 0 (Hero)
   { p: [-8.0, 2.5, 14.0], t: [0.0, 0.0, 0.0], fov: 42 },  // State 1 (Club)
   { p: [0.0, 11.0, 12.0], t: [0.0, 0.0, -4.0], fov: 44 },  // State 2 (Mission)
   { p: [0.0, 1.2, 28.0], t: [0.0, 2.0, 0.0], fov: 48 },   // State 3 (Vision)
-  { p: [0.0, 0.0, 9.0], t: [0.0, 0.0, -14.0], fov: 52 },   // State 4 (Activities)
-  { p: [9.0, -3.0, 15.0], t: [0.0, 0.0, 0.0], fov: 45 },   // State 5 (Events)
-  { p: [-7.0, -6.0, 18.0], t: [0.0, 2.0, -2.0], fov: 46 }, // State 6 (Team)
-  { p: [0.0, -12.0, 10.0], t: [0.0, 0.0, -5.0], fov: 48 }, // State 7 (Mentors)
-  { p: [0.0, 0.0, 18.0], t: [0.0, 0.0, 0.0], fov: 42 }     // State 8 (Connect)
+  { p: [4.0, 6.0, 16.0], t: [0.0, 0.0, -2.0], fov: 46 },  // State 4 (Learning)
+  { p: [-4.0, -3.0, 14.0], t: [0.0, 0.0, 0.0], fov: 44 }, // State 5 (Culture)
+  { p: [0.0, 0.0, 9.0], t: [0.0, 0.0, -14.0], fov: 52 },   // State 6 (Activities)
+  { p: [9.0, -3.0, 15.0], t: [0.0, 0.0, 0.0], fov: 45 },   // State 7 (Events)
+  { p: [-7.0, -6.0, 18.0], t: [0.0, 2.0, -2.0], fov: 46 }, // State 8 (Team)
+  { p: [0.0, -12.0, 10.0], t: [0.0, 0.0, -5.0], fov: 48 }, // State 9 (Mentors)
+  { p: [0.0, 0.0, 18.0], t: [0.0, 0.0, 0.0], fov: 42 }     // State 10 (Connect)
 ];
 
 const LAYOUTS: Float32Array[] = [];

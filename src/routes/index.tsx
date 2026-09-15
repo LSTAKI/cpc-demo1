@@ -1,29 +1,54 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Volume2 } from "lucide-react";
+import { useState } from "react";
 import { ChapterNav, type Chapter } from "@/components/ChapterNav";
 import { SectionHead } from "@/components/SectionHead";
 import { Reveal } from "@/components/Reveal";
+import { MagneticButton } from "@/components/MagneticButton";
 import {
-  aboutKeywords,
-  activities,
+  categorizedActivities,
   clubInfo,
   contactInfo,
+  coreValuesWithExplanations,
+  cultureLoopSteps,
+  discordAccessNote,
   joinUrl,
-  mission,
-  pastEvents,
+  learningTracks,
+  meetingScheduleNotice,
+  missionPillars,
   socialLinks,
-  upcomingEvents,
-  vision,
+  visionText,
+  type ClubEvent,
+  type MentorGroup,
+  type TeamGroup,
 } from "@/data/club";
+import {
+  getPublicAnnouncements,
+  getPublicEvents,
+  getPublicMentors,
+  getPublicTeam,
+  getSiteSettings,
+  type AnnouncementRecord,
+} from "@/lib/cms";
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const [events, team, mentors, announcements, settings] = await Promise.all([
+      getPublicEvents(),
+      getPublicTeam(),
+      getPublicMentors(),
+      getPublicAnnouncements(),
+      getSiteSettings(),
+    ]);
+    return { events, team, mentors, announcements, settings };
+  },
   head: () => ({
     meta: [
       { title: "CPC — Competitive Programming Club | VTU" },
       {
         name: "description",
         content:
-          "Competitive Programming Club of Visvesvaraya Technological University — a student-driven community focused on competitive programming, problem solving, collaboration and technical excellence.",
+          "Official website of the Competitive Programming Club at Visvesvaraya Technological University — cultivating algorithmic thinking, problem solving, competitive programming, collaboration and technical excellence.",
       },
       { property: "og:title", content: "CPC — Competitive Programming Club | VTU" },
       {
@@ -44,25 +69,50 @@ const CHAPTERS: Chapter[] = [
   { id: "club", num: "01", label: "CLUB" },
   { id: "mission", num: "02", label: "MISSION" },
   { id: "vision", num: "03", label: "VISION" },
-  { id: "activities", num: "04", label: "ACTIVITIES" },
-  { id: "events", num: "05", label: "EVENTS" },
-  { id: "team", num: "06", label: "TEAM" },
-  { id: "mentors", num: "07", label: "MENTORS" },
-  { id: "connect", num: "08", label: "CONNECT" },
+  { id: "learning", num: "04", label: "LEARNING" },
+  { id: "culture", num: "05", label: "CULTURE" },
+  { id: "activities", num: "06", label: "ACTIVITIES" },
+  { id: "events", num: "07", label: "EVENTS" },
+  { id: "team", num: "08", label: "TEAM" },
+  { id: "mentors", num: "09", label: "MENTORS" },
+  { id: "connect", num: "10", label: "JOIN" },
 ];
 
 function HomePage() {
+  const { events, team, mentors, announcements } = Route.useLoaderData();
+
   return (
-    <main className="bg-background">
+    <main className="bg-background overflow-x-hidden">
+      {announcements && announcements.length > 0 && (
+        <div className="bg-primary/10 border-b border-primary/30 py-2.5 px-4 font-mono text-xs text-primary flex items-center justify-center gap-3 text-center sticky top-0 z-30 backdrop-blur-md">
+          <Volume2 className="size-4 shrink-0 animate-pulse text-primary" />
+          <span>
+            <strong className="uppercase font-bold tracking-wider">{announcements[0].title}:</strong>{" "}
+            {announcements[0].content}
+          </span>
+          {announcements[0].link_url && (
+            <a
+              href={announcements[0].link_url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-foreground font-semibold inline-flex items-center gap-1"
+            >
+              LEARN MORE <ArrowUpRight className="size-3" />
+            </a>
+          )}
+        </div>
+      )}
       <ChapterNav chapters={CHAPTERS} />
       <Hero />
       <AboutSection />
       <MissionSection />
       <VisionSection />
+      <LearningSection />
+      <CultureSection />
       <ActivitiesSection />
-      <EventsSection />
-      <TeamTeaser />
-      <MentorsTeaser />
+      <EventsSection events={events} />
+      <TeamTeaser teamGroups={team} />
+      <MentorsTeaser mentorGroups={mentors} />
       <ConnectSection />
     </main>
   );
@@ -75,15 +125,15 @@ function Hero() {
     <section
       id="hero"
       aria-label="Introduction"
-      className="grain relative flex min-h-svh flex-col overflow-hidden"
+      className="grain relative flex min-h-svh flex-col overflow-hidden transition-all duration-700"
     >
-      {/* Atmospheric fallback glows (also sit beneath the canvas) */}
+      {/* Background ambient glows */}
       <div
         aria-hidden="true"
-        className="animate-drift absolute -top-1/4 left-1/2 h-[70vh] w-[70vw] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
+        className="animate-drift absolute -top-1/4 left-1/2 h-[70vh] w-[70vw] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 18%), transparent 65%)",
+            "radial-gradient(ellipse at center, oklch(0.60 0.22 28 / 20%), transparent 65%)",
         }}
       />
       <div
@@ -91,33 +141,39 @@ function Hero() {
         className="animate-drift-slow absolute right-[-10%] bottom-[-20%] h-[50vh] w-[50vw] rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.4 0.04 264 / 40%), transparent 70%)",
+            "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 18%), transparent 70%)",
         }}
       />
-      {/* Vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 65% at 50% 45%, transparent 55%, var(--color-background) 100%)",
+            "radial-gradient(ellipse 80% 65% at 50% 45%, transparent 50%, var(--color-background) 100%)",
         }}
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-28 pb-20 sm:px-8">
-        <Reveal>
-          <p className="eyebrow flex items-center gap-3">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-            VISVESVARAYA TECHNOLOGICAL UNIVERSITY
-          </p>
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
+        <Reveal delay={100}>
+          <div className="flex items-center gap-3">
+            <img
+              src={clubInfo.officialLogoUrl}
+              alt="CPC Official Brand Logo"
+              className="h-10 w-auto object-contain sm:h-12"
+            />
+            <p className="eyebrow flex items-center gap-2 text-xs sm:text-sm">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-cpc-red" aria-hidden="true" />
+              {clubInfo.university.toUpperCase()}
+            </p>
+          </div>
         </Reveal>
 
-        <Reveal delay={120}>
+        <Reveal delay={200}>
           <h1 className="mt-8">
-            <span className="font-display block text-[clamp(5rem,18vw,15rem)] leading-[0.85] font-black tracking-tighter font-expanded">
+            <span className="font-display block text-[clamp(4.2rem,16vw,13rem)] leading-[0.85] font-black tracking-tighter font-expanded">
               CPC
             </span>
-            <span className="font-display mt-6 block text-[clamp(1.4rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-tight text-muted-foreground">
+            <span className="font-display mt-4 block text-[clamp(1.3rem,3.8vw,2.8rem)] leading-[1.05] font-extrabold tracking-tight text-muted-foreground">
               COMPETITIVE
               <br />
               PROGRAMMING
@@ -127,16 +183,16 @@ function Hero() {
           </h1>
         </Reveal>
 
-        <Reveal delay={240}>
+        <Reveal delay={320}>
           <p
             aria-label={clubInfo.tagline.join(" ")}
-            className="font-display mt-12 text-[clamp(1.6rem,5vw,3.5rem)] leading-none font-black tracking-tight"
+            className="font-display mt-10 text-[clamp(1.5rem,4.5vw,3.2rem)] leading-none font-black tracking-tight"
           >
             {clubInfo.tagline.map((word, i) => (
               <span
                 key={word}
                 aria-hidden="true"
-                className={i === 1 ? "text-outline-ember mr-4 inline-block" : "mr-4 inline-block"}
+                className={i === 1 ? "text-outline-ember mr-4 inline-block text-primary" : "mr-4 inline-block"}
               >
                 {word}
               </span>
@@ -144,31 +200,25 @@ function Hero() {
           </p>
         </Reveal>
 
-        <Reveal delay={340}>
+        <Reveal delay={420}>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             {clubInfo.intro}
           </p>
         </Reveal>
 
-        <Reveal delay={440} className="mt-10 flex flex-wrap items-center gap-4">
-          <a
-            href="#club"
-            className="group inline-flex items-center gap-2 bg-primary px-7 py-3.5 font-mono text-[11px] tracking-[0.24em] text-primary-foreground transition-colors duration-300 hover:bg-foreground hover:text-background"
-          >
+        <Reveal delay={520} className="mt-10 flex flex-wrap items-center gap-4">
+          <MagneticButton href="#club" variant="primary">
             DISCOVER CPC
             <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
-          <a
-            href="#events"
-            className="group inline-flex items-center gap-2 border border-border px-7 py-3.5 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
-          >
-            UPCOMING EVENTS
-            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </a>
+          </MagneticButton>
+          <MagneticButton href={joinUrl} target="_blank" rel="noreferrer" variant="secondary">
+            JOIN CPC
+            <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </MagneticButton>
         </Reveal>
       </div>
 
-      <div className="relative z-10 flex justify-center pb-8">
+      <Reveal delay={620} className="relative z-10 flex justify-center pb-8">
         <a
           href="#club"
           className="flex flex-col items-center gap-3 text-muted-foreground transition-colors hover:text-foreground"
@@ -176,7 +226,7 @@ function Hero() {
           <span className="font-mono text-[9px] tracking-[0.35em]">SCROLL TO EXPLORE</span>
           <span className="animate-scroll-hint block h-10 w-px bg-current" aria-hidden="true" />
         </a>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -188,37 +238,58 @@ function AboutSection() {
     <section id="club" aria-labelledby="club-heading" className="scroll-mt-20 border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
         <SectionHead num="01" label="THE CLUB" />
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
             <Reveal>
               <h2
                 id="club-heading"
-                className="font-display text-[clamp(2.6rem,7vw,5.5rem)] leading-[0.95] font-black tracking-tight font-expanded"
+                className="font-display text-[clamp(2.5rem,6.5vw,5.2rem)] leading-[0.95] font-black tracking-tight font-expanded"
               >
                 MORE THAN
-                <br />A CLUB<span className="text-primary">.</span>
+                <br />A CLUB<span className="text-cpc-red">.</span>
               </h2>
             </Reveal>
             <Reveal delay={140}>
-              <p className="mt-10 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
                 {clubInfo.about}
               </p>
             </Reveal>
+            <Reveal delay={220} className="mt-8 grid grid-cols-2 gap-4 border-t border-border/80 pt-6">
+              <div>
+                <p className="eyebrow">CORE FOCUS</p>
+                <p className="mt-2 text-sm text-foreground">Data Structures & Algorithms</p>
+              </div>
+              <div>
+                <p className="eyebrow">COMPETITION READINESS</p>
+                <p className="mt-2 text-sm text-foreground">ICPC & Global Contests</p>
+              </div>
+            </Reveal>
           </div>
-          <ul className="flex flex-col justify-end" aria-label="Club values">
-            {aboutKeywords.map((keyword, i) => (
-              <Reveal as="li" key={keyword} delay={i * 90}>
-                <div className="group flex items-baseline justify-between border-b border-border py-5 transition-colors duration-500 hover:border-primary/50">
-                  <span className="font-display text-xl font-bold tracking-tight transition-transform duration-500 group-hover:translate-x-2 sm:text-2xl">
-                    {keyword}
-                  </span>
-                  <span className="font-mono text-[10px] tracking-[0.3em] text-muted-foreground/60">
-                    0{i + 1}
-                  </span>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
+
+          <div>
+            <Reveal>
+              <p className="eyebrow mb-6">CORE PILLARS</p>
+            </Reveal>
+            <ul className="flex flex-col gap-4" aria-label="Core values">
+              {coreValuesWithExplanations.map((val, i) => (
+                <Reveal as="li" key={val.title} delay={i * 80}>
+                  <div className="group border border-border/80 bg-surface/60 p-6 transition-all duration-500 hover:border-primary/60 hover:bg-surface-raised">
+                    <div className="flex items-baseline justify-between">
+                      <h3 className="font-display text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-2xl">
+                        {val.title}
+                      </h3>
+                      <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
+                        {val.num}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                      {val.description}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -236,20 +307,40 @@ function MissionSection() {
     >
       <span
         aria-hidden="true"
-        className="font-display text-outline pointer-events-none absolute -top-8 left-0 text-[clamp(8rem,26vw,22rem)] leading-none font-black tracking-tighter opacity-60 select-none font-expanded"
+        className="font-display text-outline pointer-events-none absolute -top-8 left-0 text-[clamp(7rem,24vw,20rem)] leading-none font-black tracking-tighter opacity-40 select-none font-expanded"
       >
         MISSION
       </span>
-      <div className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-44">
+      <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
         <SectionHead num="02" label="MISSION" />
         <Reveal>
           <h2
             id="mission-heading"
-            className="font-display max-w-5xl text-[clamp(1.9rem,4.6vw,3.8rem)] leading-[1.12] font-extrabold tracking-tight"
+            className="font-display max-w-4xl text-[clamp(2.2rem,5.5vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
           >
-            {mission}
+            CULTIVATING
+            <br />
+            EXCELLENCE<span className="text-primary">.</span>
           </h2>
         </Reveal>
+
+        <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {missionPillars.map((pillar, i) => (
+            <Reveal key={pillar.num} delay={(i % 3) * 70} className="bg-background">
+              <div className="group flex h-full flex-col p-7 transition-colors duration-500 hover:bg-surface-raised">
+                <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
+                  {pillar.num}
+                </span>
+                <h3 className="font-display mt-4 text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  {pillar.title}
+                </h3>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  {pillar.desc}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -266,34 +357,169 @@ function VisionSection() {
     >
       <span
         aria-hidden="true"
-        className="font-display text-outline pointer-events-none absolute right-0 -bottom-10 text-[clamp(8rem,26vw,22rem)] leading-none font-black tracking-tighter opacity-60 select-none font-expanded"
+        className="font-display text-outline pointer-events-none absolute right-0 -bottom-10 text-[clamp(7rem,24vw,20rem)] leading-none font-black tracking-tighter opacity-40 select-none font-expanded"
       >
         VISION
       </span>
-      <div
-        aria-hidden="true"
-        className="animate-drift pointer-events-none absolute top-0 right-1/4 h-[40vh] w-[40vw] rounded-full opacity-15 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 22%), transparent 65%)",
-        }}
-      />
       <div className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-44">
         <SectionHead num="03" label="VISION" />
         <Reveal>
           <h2
             id="vision-heading"
-            className="font-display ml-auto max-w-5xl text-right text-[clamp(1.9rem,4.6vw,3.8rem)] leading-[1.12] font-extrabold tracking-tight"
+            className="font-display max-w-5xl text-[clamp(1.8rem,4.5vw,3.6rem)] leading-[1.12] font-extrabold tracking-tight"
           >
-            {vision}
+            {visionText}
           </h2>
+        </Reveal>
+        <Reveal delay={160} className="mt-12">
+          <div className="inline-flex items-center gap-3 border border-border bg-surface/80 px-6 py-3 font-mono text-xs tracking-[0.2em] text-primary">
+            <span className="h-2 w-2 rounded-full bg-cpc-red animate-pulse" />
+            TARGET: ICPC REGIONALS & WORLD FINALS REPRESENTATION
+          </div>
         </Reveal>
       </div>
     </section>
   );
 }
 
-/* ---------------- 04 / WHAT WE DO ---------------- */
+/* ---------------- 04 / LEARNING TRACKS ---------------- */
+
+function LearningSection() {
+  const [activeTrack, setActiveTrack] = useState<string>("beginner");
+
+  const current = learningTracks.find((t) => t.id === activeTrack) ?? learningTracks[0]!;
+
+  return (
+    <section
+      id="learning"
+      aria-labelledby="learning-heading"
+      className="scroll-mt-20 border-t border-border bg-surface"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
+        <SectionHead num="04" label="LEARNING TRACKS" />
+        <Reveal>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2
+                id="learning-heading"
+                className="font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
+              >
+                STRUCTURED
+                <br />
+                PROGRESSION<span className="text-primary">.</span>
+              </h2>
+              <p className="mt-4 max-w-lg text-base text-muted-foreground">
+                A structured path from programming fundamentals to advanced competitive problem solving.
+              </p>
+            </div>
+
+            {/* Track Selector Buttons */}
+            <div className="flex flex-wrap gap-2 border border-border bg-background p-1.5" role="tablist" aria-label="Learning track selector">
+              {learningTracks.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTrack === t.id}
+                  onClick={() => setActiveTrack(t.id)}
+                  className={`px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] transition-all duration-300 ${
+                    activeTrack === t.id
+                      ? "bg-primary text-primary-foreground font-bold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.num} — {t.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Selected Track Details */}
+        <Reveal delay={140} className="mt-12">
+          <div className="border border-border bg-background p-8 sm:p-12 transition-all duration-500">
+            <div className="flex items-center justify-between border-b border-border pb-6">
+              <div>
+                <span className="font-mono text-xs tracking-[0.3em] text-primary">
+                  TRACK {current.num}
+                </span>
+                <h3 className="font-display mt-2 text-3xl font-extrabold tracking-tight">
+                  {current.title}
+                </h3>
+                <p className="mt-1 font-mono text-xs tracking-[0.18em] text-muted-foreground">
+                  {current.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {current.topics.map((topic, i) => (
+                <li key={topic} className="flex items-start gap-3 border border-border/60 bg-surface/40 p-4">
+                  <span className="font-mono text-xs tracking-[0.2em] text-primary mt-0.5">
+                    0{i + 1}
+                  </span>
+                  <span className="text-sm font-medium text-foreground">{topic}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 05 / CULTURE ---------------- */
+
+function CultureSection() {
+  return (
+    <section
+      id="culture"
+      aria-labelledby="culture-heading"
+      className="relative scroll-mt-20 overflow-hidden border-t border-border"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
+        <SectionHead num="05" label="CULTURE" />
+        <Reveal>
+          <h2
+            id="culture-heading"
+            className="font-display max-w-3xl text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
+          >
+            PEER LEARNING
+            <br />& COLLABORATION<span className="text-cpc-red">.</span>
+          </h2>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+            CPC is built around continuous feedback loops: open discussions, code reviews, post-contest editorials, collaborative virtual contests, and member-led algorithm sessions.
+          </p>
+        </Reveal>
+
+        {/* Scroll-Driven Culture Loop Steps */}
+        <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {cultureLoopSteps.map((item, i) => (
+            <Reveal key={item.step} delay={i * 70} className="bg-background">
+              <div className="group relative flex h-full flex-col p-7 transition-colors duration-500 hover:bg-surface-raised">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
+                    STEP {item.step}
+                  </span>
+                  <ChevronRight className="size-4 text-muted-foreground/50 transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                </div>
+                <h3 className="font-display mt-6 text-2xl font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  {item.name}
+                </h3>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  {item.detail}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 06 / WHAT WE DO ---------------- */
 
 function ActivitiesSection() {
   return (
@@ -303,65 +529,83 @@ function ActivitiesSection() {
       className="scroll-mt-20 border-t border-border bg-surface"
     >
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
-        <SectionHead num="04" label="WHAT WE DO" />
+        <SectionHead num="06" label="WHAT WE DO" />
         <Reveal>
-          <h2 id="activities-heading" className="sr-only">
-            What we do
+          <h2
+            id="activities-heading"
+            className="font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
+          >
+            ACTIVITIES &
+            <br />
+            INITIATIVES<span className="text-primary">.</span>
           </h2>
         </Reveal>
-        <ol>
-          {activities.map((activity, i) => (
-            <Reveal as="li" key={activity.title} delay={i * 60}>
-              <div className="group grid gap-3 border-t border-border py-8 transition-colors duration-500 last:border-b hover:bg-background/60 sm:grid-cols-[80px_1fr_1.2fr] sm:items-baseline sm:gap-8 sm:px-4">
-                <span className="font-mono text-xs tracking-[0.3em] text-primary">
-                  0{i + 1}
-                </span>
-                <h3 className="font-display text-2xl font-extrabold tracking-tight transition-transform duration-500 group-hover:translate-x-2 sm:text-3xl">
-                  {activity.title}
-                </h3>
-                <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:justify-self-end sm:text-right">
-                  {activity.description}
-                </p>
+
+        <div className="mt-16 grid gap-10 lg:grid-cols-2">
+          {categorizedActivities.map((cat, catIndex) => (
+            <Reveal key={cat.category} delay={catIndex * 100}>
+              <div className="border border-border bg-background p-8 h-full">
+                <div className="flex items-center gap-3 border-b border-border pb-4">
+                  <span className="font-mono text-xs tracking-[0.3em] text-primary">
+                    0{catIndex + 1}
+                  </span>
+                  <h3 className="font-mono text-xs tracking-[0.3em] text-foreground font-bold">
+                    {cat.category}
+                  </h3>
+                </div>
+                <ul className="mt-6 space-y-6">
+                  {cat.items.map((act) => (
+                    <li key={act.title} className="group border-b border-border/50 pb-5 last:border-b-0 last:pb-0">
+                      <h4 className="font-display text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                        {act.title}
+                      </h4>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                        {act.description}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Reveal>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- 05 / EVENTS ---------------- */
+/* ---------------- 07 / EVENTS ---------------- */
 
-function EventsSection() {
+function EventsSection({ events }: { events: ClubEvent[] }) {
+  const eventRoadmap = events;
+
   return (
     <section id="events" aria-labelledby="events-heading" className="scroll-mt-20 border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
-        <SectionHead num="05" label="EVENTS" />
+        <SectionHead num="07" label="EVENTS ROADMAP" />
         <Reveal>
           <h2
             id="events-heading"
             className="font-display max-w-3xl text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
           >
-            WHAT'S
+            EVENT & CONTEST
             <br />
-            COMING UP<span className="text-primary">.</span>
+            ROADMAP<span className="text-primary">.</span>
           </h2>
         </Reveal>
         <Reveal delay={120}>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">
-            Contests, workshops and community gatherings. Dates and venues are
-            announced through official club channels.
+            Weekly practice sessions, major workshops, coding marathons, and annual competitions. Official schedules and venues are announced by the CPC team.
           </p>
         </Reveal>
 
         <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {upcomingEvents.map((event, i) => (
+          {eventRoadmap.map((event, i) => (
             <Reveal key={event.id} delay={(i % 3) * 80} className="bg-background">
               <article className="group flex h-full flex-col p-7 transition-colors duration-500 hover:bg-surface-raised">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] tracking-[0.28em] text-primary">
-                    {event.type}
+                    {event.category} — {event.type}
                   </span>
                   <span className="border border-border px-2 py-1 font-mono text-[9px] tracking-[0.22em] text-muted-foreground">
                     {event.status}
@@ -370,7 +614,7 @@ function EventsSection() {
                 <h3 className="font-display mt-6 text-2xl leading-tight font-extrabold tracking-tight">
                   {event.name}
                 </h3>
-                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 font-mono text-[10px] tracking-[0.18em]">
+                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 font-mono text-[10px] tracking-[0.18em]">
                   <div>
                     <dt className="text-muted-foreground/70">DATE</dt>
                     <dd className="mt-1 text-foreground">{event.date ?? "TBA"}</dd>
@@ -381,10 +625,10 @@ function EventsSection() {
                   </div>
                   <div className="col-span-2">
                     <dt className="text-muted-foreground/70">LOCATION</dt>
-                    <dd className="mt-1 text-foreground">{event.location ?? "TBA"}</dd>
+                    <dd className="mt-1 text-foreground">{event.location}</dd>
                   </div>
                 </dl>
-                <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                   {event.description}
                 </p>
                 <div className="mt-auto pt-7">
@@ -402,32 +646,19 @@ function EventsSection() {
           ))}
         </div>
 
-        {/* Archive */}
-        <Reveal className="mt-20">
-          <div className="border border-dashed border-border p-10 text-center sm:p-14">
-            <p className="eyebrow">FROM THE ARCHIVE</p>
-            {pastEvents.length === 0 ? (
-              <>
-                <p className="font-display mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                  EVENT ARCHIVE
-                </p>
-                <p className="mt-3 font-mono text-[11px] tracking-[0.3em] text-muted-foreground">
-                  COMING SOON.
-                </p>
-              </>
-            ) : (
-              <ul className="mt-8 space-y-6 text-left">
-                {pastEvents.map((event) => (
-                  <li key={event.name} className="border-b border-border pb-6">
-                    <p className="font-display text-xl font-bold">{event.name}</p>
-                    <p className="mt-1 font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
-                      {event.year} {event.date ? `· ${event.date}` : ""}
-                    </p>
-                    <p className="mt-2 text-sm text-muted-foreground">{event.description}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
+        {/* Event Archive Teaser */}
+        <Reveal className="mt-16">
+          <div className="border border-dashed border-border p-8 sm:p-12 text-center flex flex-col items-center">
+            <p className="eyebrow">HISTORICAL RECAPS</p>
+            <h3 className="font-display mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              EVENT ARCHIVE
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground max-w-md">
+              Past completed contests, winning solutions, and event galleries will be published here.
+            </p>
+            <span className="mt-6 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[10px] tracking-[0.24em] text-muted-foreground">
+              ARCHIVE RECORDS PENDING
+            </span>
           </div>
         </Reveal>
       </div>
@@ -435,9 +666,11 @@ function EventsSection() {
   );
 }
 
-/* ---------------- 06 / TEAM TEASER ---------------- */
+/* ---------------- 08 / TEAM TEASER ---------------- */
 
-function TeamTeaser() {
+function TeamTeaser({ teamGroups }: { teamGroups: TeamGroup[] }) {
+  const leadership = teamGroups[0]?.members ?? [];
+
   return (
     <section
       id="team"
@@ -445,8 +678,8 @@ function TeamTeaser() {
       className="relative scroll-mt-20 overflow-hidden border-t border-border bg-surface"
     >
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
-        <SectionHead num="06" label="TEAM" />
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHead num="08" label="THE TEAM" />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
             <h2
               id="team-teaser-heading"
@@ -459,26 +692,65 @@ function TeamTeaser() {
           </Reveal>
           <Reveal delay={140} className="max-w-md">
             <p className="text-base leading-relaxed text-muted-foreground">
-              A student team building the community, experiences and initiatives
-              that define CPC.
+              Confirmed student office-bearers driving the competitive programming community, events, and technical initiatives at VTU.
             </p>
             <Link
               to="/team"
-              className="group mt-7 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
+              className="group mt-6 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
             >
               MEET THE TEAM
               <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </Reveal>
         </div>
+
+        {/* Member Preview Grid */}
+        <div className="mt-14 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {leadership.slice(0, 6).map((member, i) => (
+            <Reveal key={member.name} delay={i * 60} className="bg-background">
+              <div className="p-6">
+                <div className="relative aspect-[4/5] overflow-hidden border border-dashed border-border/80 bg-surface/40 flex flex-col items-center justify-center p-4">
+                  {member.photo ? (
+                    <img
+                      src={member.photo}
+                      alt={`Portrait of ${member.name}`}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <span className="font-display text-outline-ember text-5xl font-black font-expanded">
+                        {member.name
+                          .split(" ")
+                          .map((p) => p[0])
+                          .join("")
+                          .slice(0, 2)}
+                      </span>
+                      <span className="mt-3 font-mono text-[9px] tracking-[0.22em] text-muted-foreground/60">
+                        PHOTO PENDING
+                      </span>
+                    </>
+                  )}
+                </div>
+                <h3 className="font-display mt-4 text-xl font-extrabold tracking-tight">
+                  {member.name}
+                </h3>
+                <p className="mt-1 font-mono text-[10px] tracking-[0.24em] text-primary">
+                  {member.role.toUpperCase()}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- 07 / MENTORS TEASER ---------------- */
+/* ---------------- 09 / MENTORS TEASER ---------------- */
 
-function MentorsTeaser() {
+function MentorsTeaser({ mentorGroups }: { mentorGroups: MentorGroup[] }) {
+  const mentors = mentorGroups[0]?.mentors ?? [];
+
   return (
     <section
       id="mentors"
@@ -486,8 +758,8 @@ function MentorsTeaser() {
       className="scroll-mt-20 border-t border-border"
     >
       <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-36">
-        <SectionHead num="07" label="MENTORS" />
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHead num="09" label="MENTORS" />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
             <h2
               id="mentors-teaser-heading"
@@ -500,23 +772,44 @@ function MentorsTeaser() {
           </Reveal>
           <Reveal delay={140} className="max-w-md">
             <p className="text-base leading-relaxed text-muted-foreground">
-              The people who support, guide and help shape the CPC community.
+              Confirmed mentors supporting, guiding, and shaping the CPC algorithmic community.
             </p>
             <Link
               to="/mentors"
-              className="group mt-7 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
+              className="group mt-6 inline-flex items-center gap-2 border border-border px-6 py-3 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
             >
               MEET THE MENTORS
               <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </Reveal>
         </div>
+
+        {/* Mentor Preview Grid */}
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {mentors.slice(0, 6).map((mentor, i) => (
+            <Reveal key={mentor.name} delay={i * 70}>
+              <div className="border border-border bg-surface p-6 h-full flex flex-col justify-between">
+                <div>
+                  <h3 className="font-display text-xl font-extrabold tracking-tight">
+                    {mentor.name}
+                  </h3>
+                  <p className="mt-2 font-mono text-[10px] tracking-[0.22em] text-primary">
+                    {mentor.designation.toUpperCase()}
+                  </p>
+                  <p className="mt-1 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">
+                    {mentor.affiliation.toUpperCase()}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- 08 / CONNECT ---------------- */
+/* ---------------- 10 / JOIN CPC ---------------- */
 
 function ConnectSection() {
   return (
@@ -530,11 +823,11 @@ function ConnectSection() {
         className="animate-drift pointer-events-none absolute -bottom-1/3 left-1/2 h-[60vh] w-[60vw] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 20%), transparent 65%)",
+            "radial-gradient(ellipse at center, oklch(0.60 0.22 28 / 20%), transparent 65%)",
         }}
       />
       <div className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-40">
-        <SectionHead num="08" label="CONNECT" />
+        <SectionHead num="10" label="JOIN CPC" />
         <Reveal>
           <h2
             id="connect-heading"
@@ -542,75 +835,63 @@ function ConnectSection() {
           >
             BE PART
             <br />
-            OF CPC<span className="text-primary">.</span>
+            OF CPC<span className="text-cpc-red">.</span>
           </h2>
         </Reveal>
         <Reveal delay={140}>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Whether you're discovering competitive programming for the first time
-            or already immersed in the world of algorithms, CPC is a community
-            built around curiosity, competition and collaboration.
+            CPC welcomes VTU students of all skill levels, from beginners learning programming fundamentals to advanced competitive programmers. Register your interest below to receive club announcements.
           </p>
         </Reveal>
+
+        {/* Public Registration Call to Action */}
         <Reveal delay={240} className="mt-10 flex flex-wrap gap-4">
-          {joinUrl ? (
+          <MagneticButton href={joinUrl} target="_blank" rel="noreferrer" variant="primary">
+            PUBLIC REGISTRATION FORM
+            <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </MagneticButton>
+        </Reveal>
+
+        {/* Private Member Community & Meeting Notice */}
+        <Reveal delay={300} className="mt-12 grid gap-6 sm:grid-cols-2 max-w-3xl">
+          <div className="border border-border/80 bg-background p-6">
+            <p className="eyebrow text-primary">PRIVATE MEMBER COMMUNITY</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              {discordAccessNote}
+            </p>
+          </div>
+          <div className="border border-border/80 bg-background p-6">
+            <p className="eyebrow text-primary">MEETING SCHEDULE</p>
+            <p className="mt-3 font-mono text-xs tracking-[0.15em] text-foreground font-bold">
+              {meetingScheduleNotice}
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Social Links */}
+        <Reveal delay={360} className="mt-12 flex flex-wrap gap-x-8 gap-y-3">
+          {socialLinks.map((social) => (
             <a
-              href={joinUrl}
+              key={social.label}
+              href={social.href!}
               target="_blank"
               rel="noreferrer"
-              className="group inline-flex items-center gap-2 bg-primary px-7 py-3.5 font-mono text-[11px] tracking-[0.24em] text-primary-foreground transition-colors duration-300 hover:bg-foreground hover:text-background"
+              className="group inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.22em] text-muted-foreground transition-colors hover:text-primary"
             >
-              JOIN CPC
-              <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              {social.label.toUpperCase()}
+              <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-          ) : (
-            <span className="inline-flex cursor-not-allowed items-center gap-3 bg-primary/15 px-7 py-3.5 font-mono text-[11px] tracking-[0.24em] text-primary">
-              JOIN CPC
-              <span className="border border-primary/40 px-2 py-0.5 text-[9px]">SOON</span>
-            </span>
-          )}
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 border border-border px-7 py-3.5 font-mono text-[11px] tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-primary hover:text-primary"
-          >
-            CONNECT WITH US
-          </a>
+          ))}
         </Reveal>
 
-        <Reveal delay={320} className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-          {socialLinks.map((social) =>
-            social.href ? (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.22em] text-muted-foreground transition-colors hover:text-primary"
-              >
-                {social.label.toUpperCase()}
-                <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            ) : (
-              <span
-                key={social.label}
-                className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-muted-foreground/60"
-                title="Official link coming soon"
-              >
-                {social.label.toUpperCase()}
-                <span className="text-[9px] text-primary/70">TBA</span>
-              </span>
-            ),
-          )}
-        </Reveal>
-
-        {/* Contact */}
-        <Reveal delay={380}>
+        {/* Contact Address Block */}
+        <Reveal delay={420}>
           <address
             id="contact"
             className="mt-20 grid gap-10 border-t border-border pt-12 not-italic sm:grid-cols-3"
           >
             <div>
-              <p className="eyebrow">THE CLUB</p>
+              <p className="eyebrow">INSTITUTION</p>
               <p className="mt-4 text-sm leading-relaxed text-foreground">
                 {clubInfo.name}
                 <br />
@@ -618,15 +899,17 @@ function ConnectSection() {
               </p>
             </div>
             <div>
-              <p className="eyebrow">EMAIL</p>
-              <p className="mt-4 font-mono text-sm tracking-[0.1em] text-muted-foreground">
-                {contactInfo.email ?? "TBA"}
+              <p className="eyebrow">OFFICIAL EMAIL</p>
+              <p className="mt-4 font-mono text-sm tracking-[0.1em] text-foreground">
+                <a href={`mailto:${contactInfo.email}`} className="hover:text-primary transition-colors">
+                  {contactInfo.email}
+                </a>
               </p>
             </div>
             <div>
               <p className="eyebrow">LOCATION</p>
               <p className="mt-4 font-mono text-sm tracking-[0.1em] text-muted-foreground">
-                {contactInfo.location ?? "TBA"}
+                {contactInfo.location}
               </p>
             </div>
           </address>
