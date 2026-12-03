@@ -41,10 +41,10 @@ function MentorsPage() {
       <section className="grain relative overflow-hidden border-b border-border">
         <div
           aria-hidden="true"
-          className="animate-drift-slow pointer-events-none absolute -top-1/3 left-[-10%] h-[60vh] w-[50vw] rounded-full opacity-20 blur-3xl"
+          className="animate-drift-slow pointer-events-none absolute -top-1/3 left-[-10%] h-[60vh] w-[50vw] rounded-full opacity-25 blur-3xl"
           style={{
             background:
-              "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 16%), transparent 65%)",
+              "radial-gradient(ellipse at center, oklch(0.78 0.14 218 / 20%), transparent 65%)",
           }}
         />
         <div className="relative mx-auto max-w-7xl px-5 pt-40 pb-24 sm:px-8 sm:pb-32">
@@ -155,7 +155,7 @@ function MentorCard({ mentor, delay }: { mentor: Mentor; delay: number }) {
                 aria-hidden="true"
                 className="flex size-full items-center justify-center"
               >
-                <span className="font-display text-outline-ember text-4xl font-black font-expanded">
+                <span className="font-display text-outline-cobalt text-4xl font-black font-expanded">
                   {mentor.name
                     .split(" ")
                     .map((part) => part[0])

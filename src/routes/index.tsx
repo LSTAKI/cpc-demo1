@@ -130,18 +130,18 @@ function Hero() {
       {/* Background ambient glows */}
       <div
         aria-hidden="true"
-        className="animate-drift absolute -top-1/4 left-1/2 h-[70vh] w-[70vw] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        className="animate-drift absolute -top-1/4 left-1/2 h-[70vh] w-[70vw] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.60 0.22 28 / 20%), transparent 65%)",
+            "radial-gradient(ellipse at center, oklch(0.56 0.21 258 / 28%), transparent 65%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="animate-drift-slow absolute right-[-10%] bottom-[-20%] h-[50vh] w-[50vw] rounded-full opacity-20 blur-3xl"
+        className="animate-drift-slow absolute right-[-10%] bottom-[-20%] h-[50vh] w-[50vw] rounded-full opacity-25 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 18%), transparent 70%)",
+            "radial-gradient(ellipse at center, oklch(0.78 0.14 218 / 22%), transparent 70%)",
         }}
       />
       <div
@@ -154,68 +154,92 @@ function Hero() {
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-28 pb-16 sm:px-8">
-        <Reveal delay={100}>
-          <div className="flex items-center gap-3">
-            <img
-              src={clubInfo.officialLogoUrl}
-              alt="CPC Official Brand Logo"
-              className="h-10 w-auto object-contain sm:h-12"
-            />
-            <p className="eyebrow flex items-center gap-2 text-xs sm:text-sm">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-cpc-red" aria-hidden="true" />
-              {clubInfo.university.toUpperCase()}
-            </p>
-          </div>
-        </Reveal>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.25fr_0.75fr]">
+          <div>
+            <Reveal delay={100}>
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={clubInfo.officialLogoUrl}
+                  alt="CPC Official Brand Logo"
+                  className="h-11 w-11 rounded-full object-cover ring-1 ring-primary/45 shadow-[0_0_20px_rgba(43,149,255,0.28)] sm:h-12 sm:w-12 lg:hidden"
+                />
+                <p className="eyebrow flex items-center gap-2 text-xs sm:text-sm">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-cpc-cyan shadow-[0_0_8px_var(--cpc-cyan)]" aria-hidden="true" />
+                  {clubInfo.university.toUpperCase()}
+                </p>
+              </div>
+            </Reveal>
 
-        <Reveal delay={200}>
-          <h1 className="mt-8">
-            <span className="font-display block text-[clamp(4.2rem,16vw,13rem)] leading-[0.85] font-black tracking-tighter font-expanded">
-              CPC
-            </span>
-            <span className="font-display mt-4 block text-[clamp(1.3rem,3.8vw,2.8rem)] leading-[1.05] font-extrabold tracking-tight text-muted-foreground">
-              COMPETITIVE
-              <br />
-              PROGRAMMING
-              <br />
-              <span className="text-foreground">CLUB</span>
-            </span>
-          </h1>
-        </Reveal>
+            <Reveal delay={200}>
+              <h1 className="mt-8">
+                <span className="font-display block text-[clamp(4.2rem,15vw,12rem)] leading-[0.85] font-black tracking-tighter font-expanded">
+                  CPC
+                </span>
+                <span className="font-display mt-4 block text-[clamp(1.3rem,3.6vw,2.7rem)] leading-[1.05] font-extrabold tracking-tight text-muted-foreground">
+                  COMPETITIVE
+                  <br />
+                  PROGRAMMING
+                  <br />
+                  <span className="text-foreground">CLUB</span>
+                </span>
+              </h1>
+            </Reveal>
 
-        <Reveal delay={320}>
-          <p
-            aria-label={clubInfo.tagline.join(" ")}
-            className="font-display mt-10 text-[clamp(1.5rem,4.5vw,3.2rem)] leading-none font-black tracking-tight"
-          >
-            {clubInfo.tagline.map((word, i) => (
-              <span
-                key={word}
-                aria-hidden="true"
-                className={i === 1 ? "text-outline-ember mr-4 inline-block text-primary" : "mr-4 inline-block"}
+            <Reveal delay={320}>
+              <p
+                aria-label={clubInfo.tagline.join(" ")}
+                className="font-display mt-10 text-[clamp(1.5rem,4.2vw,3rem)] leading-none font-black tracking-tight"
               >
-                {word}
-              </span>
-            ))}
-          </p>
-        </Reveal>
+                {clubInfo.tagline.map((word, i) => (
+                  <span
+                    key={word}
+                    aria-hidden="true"
+                    className={i === 1 ? "text-outline-cobalt mr-4 inline-block text-primary" : "mr-4 inline-block"}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </p>
+            </Reveal>
 
-        <Reveal delay={420}>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {clubInfo.intro}
-          </p>
-        </Reveal>
+            <Reveal delay={420}>
+              <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {clubInfo.intro}
+              </p>
+            </Reveal>
 
-        <Reveal delay={520} className="mt-10 flex flex-wrap items-center gap-4">
-          <MagneticButton href="#club" variant="primary">
-            DISCOVER CPC
-            <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-          </MagneticButton>
-          <MagneticButton href={joinUrl} target="_blank" rel="noreferrer" variant="secondary">
-            JOIN CPC
-            <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </MagneticButton>
-        </Reveal>
+            <Reveal delay={520} className="mt-10 flex flex-wrap items-center gap-4">
+              <MagneticButton href="#club" variant="primary">
+                DISCOVER CPC
+                <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              </MagneticButton>
+              <MagneticButton href={joinUrl} target="_blank" rel="noreferrer" variant="secondary">
+                JOIN CPC
+                <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </MagneticButton>
+            </Reveal>
+          </div>
+
+          <Reveal delay={280} className="hidden items-center justify-center lg:flex">
+            <div className="relative flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-6 rounded-full opacity-55 blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(43, 149, 255, 0.35) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 72%)",
+                }}
+              />
+              <div className="relative rounded-full border border-primary/30 bg-surface/50 p-3 shadow-[0_0_60px_rgba(43,149,255,0.22)] backdrop-blur-sm">
+                <img
+                  src={clubInfo.officialLogoUrl}
+                  alt="CPC Official Brand Emblem"
+                  className="h-72 w-72 rounded-full object-cover ring-1 ring-cpc-cyan/35 xl:h-84 xl:w-84"
+                />
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
 
       <Reveal delay={620} className="relative z-10 flex justify-center pb-8">
@@ -246,7 +270,7 @@ function AboutSection() {
                 className="font-display text-[clamp(2.5rem,6.5vw,5.2rem)] leading-[0.95] font-black tracking-tight font-expanded"
               >
                 MORE THAN
-                <br />A CLUB<span className="text-cpc-red">.</span>
+                <br />A CLUB<span className="text-cpc-cyan">.</span>
               </h2>
             </Reveal>
             <Reveal delay={140}>
@@ -373,7 +397,7 @@ function VisionSection() {
         </Reveal>
         <Reveal delay={160} className="mt-12">
           <div className="inline-flex items-center gap-3 border border-border bg-surface/80 px-6 py-3 font-mono text-xs tracking-[0.2em] text-primary">
-            <span className="h-2 w-2 rounded-full bg-cpc-red animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-cpc-cyan animate-pulse" />
             TARGET: ICPC REGIONALS & WORLD FINALS REPRESENTATION
           </div>
         </Reveal>
@@ -486,7 +510,7 @@ function CultureSection() {
             className="font-display max-w-3xl text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.98] font-black tracking-tight font-expanded"
           >
             PEER LEARNING
-            <br />& COLLABORATION<span className="text-cpc-red">.</span>
+            <br />& COLLABORATION<span className="text-cpc-cyan">.</span>
           </h2>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
             CPC is built around continuous feedback loops: open discussions, code reviews, post-contest editorials, collaborative virtual contests, and member-led algorithm sessions.
@@ -718,7 +742,7 @@ function TeamTeaser({ teamGroups }: { teamGroups: TeamGroup[] }) {
                     />
                   ) : (
                     <>
-                      <span className="font-display text-outline-ember text-5xl font-black font-expanded">
+                      <span className="font-display text-outline-cobalt text-5xl font-black font-expanded">
                         {member.name
                           .split(" ")
                           .map((p) => p[0])
@@ -820,10 +844,10 @@ function ConnectSection() {
     >
       <div
         aria-hidden="true"
-        className="animate-drift pointer-events-none absolute -bottom-1/3 left-1/2 h-[60vh] w-[60vw] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        className="animate-drift pointer-events-none absolute -bottom-1/3 left-1/2 h-[60vh] w-[60vw] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, oklch(0.60 0.22 28 / 20%), transparent 65%)",
+            "radial-gradient(ellipse at center, oklch(0.68 0.175 245 / 24%), transparent 65%)",
         }}
       />
       <div className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-40">
@@ -835,7 +859,7 @@ function ConnectSection() {
           >
             BE PART
             <br />
-            OF CPC<span className="text-cpc-red">.</span>
+            OF CPC<span className="text-cpc-cyan">.</span>
           </h2>
         </Reveal>
         <Reveal delay={140}>

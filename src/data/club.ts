@@ -17,8 +17,7 @@ export const clubInfo = {
   shortName: "CPC",
   university: "Visvesvaraya Technological University",
   universityShort: "VTU",
-  officialLogoUrl:
-    "https://res.cloudinary.com/dmzliau0j/image/upload/v1787718716/CPC_LOGO_xiiviu.png",
+  officialLogoUrl: "/cpc-logo.png",
   tagline: ["THINK.", "CODE.", "COMPETE."] as const,
   intro:
     "A student-driven technical community built around problem solving, algorithmic thinking, competitive programming, collaboration and technical excellence.",

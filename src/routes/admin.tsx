@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Search,
   Settings,
-  Shield,
   ShieldAlert,
   Trash2,
   UserCheck,
@@ -392,8 +391,8 @@ function AdminPage() {
       <main className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:24px_24px]">
         <div className="max-w-sm w-full border border-border bg-card/95 backdrop-blur-md p-8 rounded-lg space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center size-12 rounded-full border border-primary/40 bg-primary/10 text-primary mb-1">
-              <Shield className="size-6" />
+            <div className="inline-flex items-center justify-center rounded-full ring-1 ring-primary/40 shadow-[0_0_20px_rgba(43,149,255,0.22)] mb-1">
+              <img src="/cpc-logo.png" alt="CPC Official Logo" className="size-14 rounded-full object-cover" />
             </div>
             <h1 className="text-2xl font-bold font-display tracking-tight">CPC Admin Portal</h1>
             <p className="text-[10px] font-mono text-muted-foreground tracking-widest uppercase">AUTHENTICATE SYSTEM ROLE</p>
@@ -488,9 +487,11 @@ function AdminPage() {
           >
             {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
-          <div className="size-8 rounded border border-primary/40 bg-primary/10 flex items-center justify-center text-primary shrink-0">
-            <Shield className="size-4" />
-          </div>
+          <img
+            src="/cpc-logo.png"
+            alt="CPC Official Logo"
+            className="size-8 rounded-full object-cover ring-1 ring-primary/40 shrink-0"
+          />
           <div>
             <div className="font-display font-bold tracking-tight text-xs sm:text-sm flex items-center gap-2">
               CPC CONTENT MANAGEMENT SYSTEM

@@ -57,10 +57,10 @@ function EventDetailPage() {
       <section className="grain relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="animate-drift pointer-events-none absolute -top-1/4 right-[-15%] h-[55vh] w-[55vw] rounded-full opacity-20 blur-3xl"
+          className="animate-drift pointer-events-none absolute -top-1/4 right-[-15%] h-[55vh] w-[55vw] rounded-full opacity-25 blur-3xl"
           style={{
             background:
-              "radial-gradient(ellipse at center, oklch(0.75 0.125 62 / 18%), transparent 65%)",
+              "radial-gradient(ellipse at center, oklch(0.68 0.175 245 / 24%), transparent 65%)",
           }}
         />
         <div className="relative mx-auto max-w-5xl px-5 pt-40 pb-20 sm:px-8 sm:pb-28">

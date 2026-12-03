@@ -161,7 +161,7 @@ export function WebGLBackground() {
     renderer.setClearColor(0x000000, 0);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060709, 0.02);
+    scene.fog = new THREE.FogExp2(0x040710, 0.02);
 
     camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.35, 180);
     scene.add(camera);
@@ -173,9 +173,9 @@ export function WebGLBackground() {
     const px = pCanvas.getContext("2d");
     if (px) {
       const g = px.createRadialGradient(pSize / 2, pSize / 2, 0, pSize / 2, pSize / 2, pSize / 2);
-      g.addColorStop(0, "rgba(224, 158, 82, 1)"); // Ember orange
-      g.addColorStop(0.12, "rgba(240, 100, 40, 0.8)"); // glowing red-orange
-      g.addColorStop(0.34, "rgba(224, 158, 82, 0.2)"); // faint warm outer glow
+      g.addColorStop(0, "rgba(125, 211, 252, 1)"); // Ice cyan core
+      g.addColorStop(0.14, "rgba(43, 149, 255, 0.85)"); // Electric cobalt
+      g.addColorStop(0.38, "rgba(14, 90, 210, 0.22)"); // Deep royal blue halo
       g.addColorStop(1, "rgba(0, 0, 0, 0)");
       px.fillStyle = g;
       px.fillRect(0, 0, pSize, pSize);
@@ -247,16 +247,16 @@ export function WebGLBackground() {
     linesGeo.setIndex(lineIndices);
 
     linesMat = new THREE.LineBasicMaterial({
-      color: 0xe09e52, // Warm ember gold
+      color: 0x2b95ff, // Electric cobalt
       transparent: true,
-      opacity: 0.08, // Subtle connectivity
+      opacity: 0.1, // Subtle connectivity
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
     linesSegments = new THREE.LineSegments(linesGeo, linesMat);
     scene.add(linesSegments);
 
-    scene.add(new THREE.HemisphereLight(0xe09e52, 0x060709, 0.8));
+    scene.add(new THREE.HemisphereLight(0x38bdf8, 0x040710, 0.85));
 
     // Rig path configuration
     let curveP: THREE.CatmullRomCurve3;

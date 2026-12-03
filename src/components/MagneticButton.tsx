@@ -58,8 +58,8 @@ export function MagneticButton({
     "group inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] transition-all duration-300 ease-out";
   const variantStyles =
     variant === "primary"
-      ? "bg-primary px-7 py-3.5 text-primary-foreground hover:bg-foreground hover:text-background font-bold"
-      : "border border-border px-7 py-3.5 text-foreground hover:border-cpc-red hover:text-cpc-red";
+      ? "bg-primary px-7 py-3.5 text-primary-foreground hover:bg-foreground hover:text-background font-bold shadow-[0_0_24px_rgba(43,149,255,0.25)]"
+      : "border border-border px-7 py-3.5 text-foreground hover:border-cpc-cyan hover:text-cpc-cyan";
 
   return (
     <a

@@ -25,7 +25,7 @@ export function Footer() {
               <img
                 src={clubInfo.officialLogoUrl}
                 alt="CPC Official Logo"
-                className="h-10 w-auto object-contain"
+                className="h-12 w-12 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_20px_rgba(43,149,255,0.2)]"
               />
               <div>
                 <p className="font-display text-2xl font-black tracking-tight font-expanded">

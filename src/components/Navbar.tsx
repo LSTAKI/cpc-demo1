@@ -56,7 +56,7 @@ export function Navbar() {
             <img
               src={clubInfo.officialLogoUrl}
               alt="CPC Official Logo"
-              className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-9 w-9 rounded-full object-cover ring-1 ring-primary/40 shadow-[0_0_16px_rgba(43,149,255,0.22)] transition-all duration-300 group-hover:scale-105 group-hover:ring-cpc-cyan/70"
             />
             <div className="flex flex-col">
               <span className="font-display text-lg font-black tracking-tight font-expanded leading-none">
@@ -116,7 +116,7 @@ export function Navbar() {
             <img
               src={clubInfo.officialLogoUrl}
               alt="CPC Logo"
-              className="h-7 w-auto"
+              className="h-8 w-8 rounded-full object-cover ring-1 ring-primary/40"
             />
             <span className="font-display text-xl font-black font-expanded">CPC</span>
           </div>

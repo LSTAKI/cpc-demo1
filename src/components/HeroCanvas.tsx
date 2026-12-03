@@ -37,8 +37,8 @@ export function HeroCanvas({ className }: { className?: string }) {
     let raf = 0;
     let last = 0;
 
-    const INK = "236, 231, 220"; // warm off-white
-    const EMBER = "224, 158, 82"; // restrained ember accent
+    const INK = "226, 236, 248"; // cool silver-white
+    const COBALT = "43, 149, 255"; // electric cobalt accent
 
     const seed = () => {
       const isMobile = width < 768;
@@ -79,8 +79,8 @@ export function HeroCanvas({ className }: { className?: string }) {
           const dSq = dx * dx + dy * dy;
           if (dSq > linkDistSq) continue;
           const alpha = (1 - Math.sqrt(dSq) / linkDist) * 0.13;
-          const ember = a.accent || b.accent;
-          ctx.strokeStyle = `rgba(${ember ? EMBER : INK}, ${ember ? alpha * 1.6 : alpha})`;
+          const cobalt = a.accent || b.accent;
+          ctx.strokeStyle = `rgba(${cobalt ? COBALT : INK}, ${cobalt ? alpha * 1.6 : alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -92,7 +92,7 @@ export function HeroCanvas({ className }: { className?: string }) {
       // nodes
       for (const n of nodes) {
         ctx.fillStyle = n.accent
-          ? `rgba(${EMBER}, 0.85)`
+          ? `rgba(${COBALT}, 0.85)`
           : `rgba(${INK}, 0.4)`;
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.accent ? n.r + 0.6 : n.r, 0, Math.PI * 2);
