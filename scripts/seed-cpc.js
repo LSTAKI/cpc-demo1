@@ -32,15 +32,16 @@ const supabase = createClient(supabaseUrl, clientKey);
 /* --- CONFIRMED CPC DATA --- */
 
 const TEAM_MEMBERS = [
-  { name: "Taki Altaf Tajuddin", role: "President", category: "LEADERSHIP", display_order: 1 },
-  { name: "Dayyan M Jamadar", role: "Vice-President", category: "LEADERSHIP", display_order: 2 },
-  { name: "Goutam Khatri", role: "General Secretary", category: "LEADERSHIP", display_order: 3 },
-  { name: "Kalpesh Raikar", role: "General Secretary", category: "LEADERSHIP", display_order: 4 },
-  { name: "Muhammad Husain Inamdar", role: "Treasurer", category: "LEADERSHIP", display_order: 5 },
-  { name: "Talha Inamdar", role: "Treasurer", category: "LEADERSHIP", display_order: 6 },
-  { name: "Preetam Malawade", role: "Technical Division Captain", category: "TECHNICAL & CONTESTS", display_order: 7 },
-  { name: "Mohammad Sadiq Madiwale", role: "Social Media and PR", category: "COMMUNITY & MEDIA", display_order: 8 },
-  { name: "Dikshita Kullolli", role: "Contest Coordinator", category: "TECHNICAL & CONTESTS", display_order: 9 },
+  { name: "Mrs. Chaitrali Bhandare", role: "Faculty Co-ordinator", category: "FACULTY CO-ORDINATOR", display_order: 1 },
+  { name: "Taki Altaf Tajuddin", role: "President", category: "LEADERSHIP", display_order: 2 },
+  { name: "Dayyan M Jamadar", role: "Vice-President", category: "LEADERSHIP", display_order: 3 },
+  { name: "Goutam Khatri", role: "General Secretary", category: "LEADERSHIP", display_order: 4 },
+  { name: "Kalpesh Raikar", role: "General Secretary", category: "LEADERSHIP", display_order: 5 },
+  { name: "Muhammad Husain Inamdar", role: "Treasurer", category: "LEADERSHIP", display_order: 6 },
+  { name: "Talha Inamdar", role: "Treasurer", category: "LEADERSHIP", display_order: 7 },
+  { name: "Preetam Malawade", role: "Technical Division Captain", category: "TECHNICAL & CONTESTS", display_order: 8 },
+  { name: "Mohammad Sadiq Madiwale", role: "Social Media and PR", category: "COMMUNITY & MEDIA", display_order: 9 },
+  { name: "Dikshita Kullolli", role: "Contest Coordinator", category: "TECHNICAL & CONTESTS", display_order: 10 },
 ];
 
 const MENTORS = [

@@ -470,6 +470,20 @@ export interface TeamGroup {
 /** Confirmed office-bearers from official CPC documentation. Photos intentionally pending. */
 export const teamGroups: TeamGroup[] = [
   {
+    name: "FACULTY CO-ORDINATOR",
+    members: [
+      {
+        name: "Mrs. Chaitrali Bhandare",
+        role: "Faculty Co-ordinator",
+        bio: null,
+        photo: null,
+        linkedin: null,
+        github: null,
+        email: null,
+      },
+    ],
+  },
+  {
     name: "LEADERSHIP",
     members: [
       {

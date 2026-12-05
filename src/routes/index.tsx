@@ -349,21 +349,59 @@ function MissionSection() {
         </Reveal>
 
         <div className="mt-16 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {missionPillars.map((pillar, i) => (
-            <Reveal key={pillar.num} delay={(i % 3) * 70} className="bg-background">
-              <div className="group flex h-full flex-col p-7 transition-colors duration-500 hover:bg-surface-raised">
-                <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
-                  {pillar.num}
-                </span>
-                <h3 className="font-display mt-4 text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                  {pillar.desc}
-                </p>
-              </div>
-            </Reveal>
-          ))}
+          {missionPillars.map((pillar, i) => {
+            const isFinalSpan =
+              i === missionPillars.length - 1 && missionPillars.length % 3 === 1;
+            return (
+              <Reveal
+                key={pillar.num}
+                delay={(i % 3) * 70}
+                className={
+                  isFinalSpan
+                    ? "bg-background sm:col-span-2 lg:col-span-3"
+                    : "bg-background"
+                }
+              >
+                <div
+                  className={
+                    isFinalSpan
+                      ? "group flex h-full flex-col justify-between gap-4 p-7 transition-colors duration-500 hover:bg-surface-raised lg:flex-row lg:items-center lg:px-9 lg:py-8"
+                      : "group flex h-full flex-col p-7 transition-colors duration-500 hover:bg-surface-raised"
+                  }
+                >
+                  <div
+                    className={
+                      isFinalSpan
+                        ? "flex flex-col lg:flex-row lg:items-baseline lg:gap-5"
+                        : ""
+                    }
+                  >
+                    <span className="font-mono text-[10px] tracking-[0.3em] text-primary">
+                      {pillar.num}
+                    </span>
+                    <h3
+                      className={
+                        isFinalSpan
+                          ? "font-display mt-4 text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary lg:mt-0 lg:text-xl"
+                          : "font-display mt-4 text-lg font-extrabold tracking-tight text-foreground transition-colors group-hover:text-primary"
+                      }
+                    >
+                      {pillar.title}
+                    </h3>
+                  </div>
+                  <p
+                    className={
+                      isFinalSpan
+                        ? "text-xs leading-relaxed text-muted-foreground lg:text-sm"
+                        : "mt-3 text-xs leading-relaxed text-muted-foreground"
+                    }
+                  >
+                    {pillar.desc}
+                  </p>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -693,7 +731,13 @@ function EventsSection({ events }: { events: ClubEvent[] }) {
 /* ---------------- 08 / TEAM TEASER ---------------- */
 
 function TeamTeaser({ teamGroups }: { teamGroups: TeamGroup[] }) {
-  const leadership = teamGroups[0]?.members ?? [];
+  const facultyMembers =
+    teamGroups.find((g) => g.name.toUpperCase().includes("FACULTY"))?.members ?? [];
+  const leadership =
+    (
+      teamGroups.find((g) => g.name.toUpperCase() === "LEADERSHIP") ??
+      teamGroups.find((g) => !g.name.toUpperCase().includes("FACULTY"))
+    )?.members ?? [];
 
   return (
     <section
@@ -716,7 +760,7 @@ function TeamTeaser({ teamGroups }: { teamGroups: TeamGroup[] }) {
           </Reveal>
           <Reveal delay={140} className="max-w-md">
             <p className="text-base leading-relaxed text-muted-foreground">
-              Confirmed student office-bearers driving the competitive programming community, events, and technical initiatives at VTU.
+              Faculty guidance and confirmed student office-bearers driving the competitive programming community, events, and technical initiatives at VTU.
             </p>
             <Link
               to="/team"
@@ -728,8 +772,49 @@ function TeamTeaser({ teamGroups }: { teamGroups: TeamGroup[] }) {
           </Reveal>
         </div>
 
+        {/* Faculty Co-ordinator Featured Banner */}
+        {facultyMembers.length > 0 && (
+          <div className="mt-14 space-y-4">
+            {facultyMembers.map((faculty) => (
+              <Reveal key={faculty.name} className="border border-primary/35 bg-background">
+                <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+                  <div className="relative flex aspect-square w-28 shrink-0 items-center justify-center overflow-hidden border border-dashed border-border/80 bg-surface/40 sm:w-32">
+                    {faculty.photo ? (
+                      <img
+                        src={faculty.photo}
+                        alt={`Portrait of ${faculty.name}`}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-display text-outline-cobalt text-4xl font-black font-expanded">
+                        {faculty.name
+                          .replace(/^(Mrs?\.|Ms\.|Dr\.|Prof\.)\s+/i, "")
+                          .split(" ")
+                          .map((p) => p[0])
+                          .join("")
+                          .slice(0, 2)}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10px] tracking-[0.28em] text-cpc-cyan">
+                      FACULTY GUIDANCE
+                    </p>
+                    <h3 className="font-display mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                      {faculty.name}
+                    </h3>
+                    <p className="mt-1.5 font-mono text-[11px] tracking-[0.24em] text-primary">
+                      {faculty.role.toUpperCase()} — {clubInfo.universityShort}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        )}
+
         {/* Member Preview Grid */}
-        <div className="mt-14 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`${facultyMembers.length > 0 ? "mt-6" : "mt-14"} grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3`}>
           {leadership.slice(0, 6).map((member, i) => (
             <Reveal key={member.name} delay={i * 60} className="bg-background">
               <div className="p-6">

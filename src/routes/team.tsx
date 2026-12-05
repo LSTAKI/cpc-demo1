@@ -98,8 +98,22 @@ function TeamPage() {
               <Reveal>
                 <RosterPending />
               </Reveal>
+            ) : group.name.toUpperCase().includes("FACULTY") ? (
+              <div className="space-y-6">
+                {group.members.map((member, i) => (
+                  <FacultyMemberCard key={member.name} member={member} delay={i * 70} />
+                ))}
+              </div>
             ) : (
-              <ul className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+              <ul
+                className={
+                  group.members.length === 1
+                    ? "grid max-w-md gap-px border border-border bg-border"
+                    : group.members.length === 2
+                      ? "grid max-w-4xl gap-px border border-border bg-border sm:grid-cols-2"
+                      : "grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3"
+                }
+              >
                 {group.members.map((member, i) => (
                   <li key={member.name} className="bg-background">
                     <MemberCard member={member} delay={i * 70} />
@@ -131,6 +145,103 @@ function RosterPending() {
   );
 }
 
+function getInitials(name: string) {
+  return name
+    .replace(/^(Mrs?\.|Ms\.|Dr\.|Prof\.)\s+/i, "")
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2);
+}
+
+function FacultyMemberCard({ member, delay }: { member: TeamMember; delay: number }) {
+  return (
+    <Reveal delay={delay}>
+      <article className="group border border-primary/35 bg-surface/60 p-7 transition-colors duration-500 hover:bg-surface-raised sm:p-9">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
+          <div className="relative aspect-[4/5] w-44 shrink-0 overflow-hidden border border-border/80 bg-background sm:w-48">
+            {member.photo ? (
+              <img
+                src={member.photo}
+                alt={`Portrait of ${member.name}`}
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex size-full flex-col items-center justify-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              >
+                <span className="font-display text-outline-cobalt text-5xl font-black font-expanded">
+                  {getInitials(member.name)}
+                </span>
+                <span className="mt-3 font-mono text-[9px] tracking-[0.22em] text-muted-foreground/60">
+                  PHOTO PENDING
+                </span>
+              </div>
+            )}
+          </div>
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.28em] text-cpc-cyan">
+              FACULTY GUIDANCE
+            </p>
+            <h3 className="font-display mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {member.name}
+            </h3>
+            <p className="mt-2 font-mono text-xs tracking-[0.24em] text-primary">
+              {member.role.toUpperCase()}
+            </p>
+            <p className="mt-2 font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
+              VISVESVARAYA TECHNOLOGICAL UNIVERSITY
+            </p>
+            {member.bio && (
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                {member.bio}
+              </p>
+            )}
+            {(member.linkedin || member.github || member.email) && (
+              <div className="mt-5 flex gap-4">
+                {member.linkedin && (
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${member.name} on LinkedIn`}
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Linkedin className="size-4" strokeWidth={1.5} />
+                  </a>
+                )}
+                {member.github && (
+                  <a
+                    href={member.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${member.name} on GitHub`}
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Github className="size-4" strokeWidth={1.5} />
+                  </a>
+                )}
+                {member.email && (
+                  <a
+                    href={`mailto:${member.email}`}
+                    aria-label={`Email ${member.name}`}
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <Mail className="size-4" strokeWidth={1.5} />
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
 function MemberCard({ member, delay }: { member: TeamMember; delay: number }) {
   return (
     <Reveal delay={delay}>
@@ -149,11 +260,7 @@ function MemberCard({ member, delay }: { member: TeamMember; delay: number }) {
               className="flex size-full items-center justify-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             >
               <span className="font-display text-outline text-6xl font-black font-expanded">
-                {member.name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")
-                  .slice(0, 2)}
+                {getInitials(member.name)}
               </span>
             </div>
           )}

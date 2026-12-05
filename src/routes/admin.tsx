@@ -1447,6 +1447,7 @@ function AdminPage() {
                         }
                         className="w-full bg-background border border-border px-3 py-2 rounded text-foreground"
                       >
+                        <option value="FACULTY CO-ORDINATOR">FACULTY CO-ORDINATOR</option>
                         <option value="LEADERSHIP">LEADERSHIP</option>
                         <option value="TECHNICAL & CONTESTS">TECHNICAL & CONTESTS</option>
                         <option value="COMMUNITY & MEDIA">COMMUNITY & MEDIA</option>
